@@ -41,6 +41,30 @@ function more(target,parent,result){
  })
  target.append(button)
 }
+function nickname(raw){
+ const name=(raw||'').normalize('NFKC').trim().replace(/\s+/gu,' ')
+ if(name.length>20||/[【】✓✔☑@·\p{Cc}\p{Cf}]/u.test(name)||/管理員|官方|admin|moderator/i.test(name))throw Error('請使用 20 字以內的暱稱，避免信箱、驗證符號或管理員稱呼。')
+ return name
+}
+function encodePost(x){
+ const name=nickname(x.alias)
+ const content=x.body.trim()
+ const header=name||content.startsWith('【暱稱：')?'【暱稱：'+(name||'匿名')+'】\n':''
+ const body=(x.parent?'':'【涉及公司：'+x.company+'】\n')+header+content
+ const max=x.parent?1000:10000
+ if(body.length>max)throw Error('含顯示名稱及公司資訊最多 '+max+' 字，請縮短 '+(body.length-max)+' 字')
+ return body
+}
+function decodePost(body){
+ const match=body.match(/^【暱稱：([^【】\n]{1,20})】\n/)
+ if(match){
+  try{
+   const name=nickname(match[1])
+   if(name)return {name,content:body.slice(match[0].length)}
+  }catch{}
+ }
+ return {name:'匿名',content:body}
+}
 async function api(path,x={}){
  await auth.authStateReady()
  if(path==='logout')return signOut(auth)
@@ -58,8 +82,7 @@ async function api(path,x={}){
  if(!u?.emailVerified)throw Error('請先驗證信箱並登入')
  if(!x.body.trim()||(!x.parent&&!x.title.trim()))throw Error('請填寫完整內容')
  const ref=doc(items(x.parent)),batch=writeBatch(db)
- const body=x.parent?x.body.trim():'【涉及公司：'+x.company+'】\n'+x.body.trim()
- if(body.length>10000)throw Error('含公司名稱最多 10,000 字，請縮短 '+(body.length-10000)+' 字')
+ const body=encodePost(x)
  batch.set(ref,{title:x.title?.trim()||'',body,badge:x.badge===true,created:serverTimestamp()})
  batch.set(doc(db,'authors',ref.id),{uid:u.uid})
  batch.set(doc(db,'cooldown',u.uid),{at:serverTimestamp()})
@@ -132,14 +155,14 @@ function rating(el,p){
 function card(p,short=false){
  const el=document.createElement('article')
  el.innerHTML='<small></small><h3></h3><p></p>'
- el.firstChild.textContent=(p.badge?'匿名 · IBM ✓':'匿名')+'　'+new Date(p.created).toLocaleString('zh-TW')+'　#'+p.id
  const tag=p.title&&p.body.match(/^【涉及公司：([^\n]{1,60})】\n/)
+ const {name,content:displayBody}=decodePost(tag?p.body.slice(tag[0].length):p.body)
+ el.firstChild.textContent=(name==='匿名'?name:'暱稱「'+name+'」')+(p.badge?' · IBM ✓':'')+'　'+new Date(p.created).toLocaleString('zh-TW')+'　#'+p.id
  if(tag){
   el.firstChild.textContent+=' · 涉及公司：'+tag[1]
 
  }
  el.children[1].textContent=p.title
- const displayBody=tag?p.body.slice(tag[0].length):p.body
  el.lastChild.textContent=short&&displayBody.length>90?displayBody.slice(0,90)+'…':displayBody
  if(!p.parent&&(ratingReady||p.viewers!==undefined)){
   if(!short)rating(el,p)
@@ -210,9 +233,20 @@ function companyPicker(f){
 function editor(p){
  const f=document.createElement('form')
  f.innerHTML=(p?'':'<input name="subject" maxlength=80 required placeholder="故事標題">')+'<textarea name="story" required rows="'+(p?3:8)+'" maxlength="'+(p?1000:10000)+'" placeholder="'+(p?'你也碰過嗎？':'事情發生在那天晚上……')+'"></textarea>'+(me.ibm?'<label><input type=checkbox name="badge"> 顯示 IBM 徽章</label>':'')+'<aside>外部讀者可見。請勿透露真名、客戶資料或公司機密。管理員可追溯帳號。</aside><button>'+(p?'送出留言':'發布故事')+'</button>'
+ f.insertAdjacentHTML('afterbegin','<label>顯示名稱（選填，最多 20 字）<input name="alias" maxlength="20" autocomplete="off" placeholder="例如：夜班工程師（留白顯示匿名）"></label><aside aria-live="polite" class="aliasPreview"></aside>')
+ const preview=f.querySelector('.aliasPreview')
+ const updateAlias=()=>{
+  try{
+   const value=nickname(f.alias.value)
+   preview.textContent='本次公開顯示為 '+(value&&value!=='匿名'?'暱稱「'+value+'」':'匿名')+(f.badge?.checked?' · IBM ✓':'')
+  }catch(e){preview.textContent=e.message}
+ }
+ f.alias.oninput=updateAlias
+ if(f.badge)f.badge.onchange=updateAlias
+ updateAlias()
  const company=p?null:companyPicker(f)
  panel.append(f)
- f.onsubmit=run(async()=>{const btn=f.querySelector('button');btn.disabled=true;try{await api('post',{parent:p?.id||0,company:company?.(),title:f.subject?.value,body:f.story.value,badge:!!f.badge?.checked});if(p)await read(p);else{d.close();await load()}}finally{btn.disabled=false}})
+ f.onsubmit=run(async()=>{const btn=f.querySelector('button');btn.disabled=true;try{await api('post',{parent:p?.id||0,alias:f.alias.value,company:company?.(),title:f.subject?.value,body:f.story.value,badge:!!f.badge?.checked});if(p)await read(p);else{d.close();await load()}}finally{btn.disabled=false}})
 }
 async function read(p){
  const a=await api('list',{parent:p.id});me=a.me
