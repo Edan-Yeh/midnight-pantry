@@ -1,0 +1,106 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>午夜茶水間</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1100px;padding:0 5%;background:#f7f4ed;color:#242136;font:16px/1.8 system-ui}nav,section{display:flex;align-items:center;justify-content:space-between;padding:22px 0}b,h1,h2,h3{font-family:Georgia,serif}b{font-size:21px}small{letter-spacing:2px;font-size:12px}button,input,textarea{font:inherit;border-radius:14px;border:1px solid #ccc;padding:10px 16px}button{cursor:pointer;background:#28243c;color:white;border:none;font-weight:bold}button:hover{background:#584583}header{background:#28243c;color:#faf6ec;border-radius:26px;padding:5%;position:relative;overflow:hidden}header small,em{color:#d1baff}h1{font-size:clamp(28px,5vw,54px);line-height:1.35;margin:20px 0 32px;position:relative}em{font-style:normal}header button{background:#d1baff;color:#28243c}header button:hover{background:white}svg{position:absolute;right:3%;width:36%;top:5%;height:90%}article{border-top:1px solid #cec9c1;padding:22px 4px;overflow-wrap:anywhere}article p{white-space:pre-wrap;margin:8px 0}main article{cursor:pointer}main article:hover{color:#705299}h2,h3{margin:4px 0}h3{font-size:23px}dialog{border:0;background:#faf8f1;color:inherit;border-radius:20px;width:min(94%,620px);padding:28px;overflow-wrap:anywhere}dialog::backdrop{background:#151126aa}input:not([type=checkbox]),textarea{width:100%;margin:7px 0}label,aside{display:block;margin:12px 0;color:#645a76;font-size:14px}#close{float:right;padding:3px 12px}#msg{color:#982948}footer{padding:30px 0;text-align:center;color:#685f76}@media(max-width:600px){svg{width:31%;right:0;top:16%}header{padding:25px 14px}h1{font-size:6.3vw}nav button{font-size:13px}small{letter-spacing:1px}}
+</style>
+<nav><b>☾　午夜茶水間</b><button id="auth">登入 / 註冊</button></nav>
+<header><small>MIDNIGHT PANTRY　 /　 00:00</small>
+<svg viewBox="0 0 300 260" aria-hidden="true"><circle cx="154" cy="125" r="110" fill="#433c5d"/><ellipse cx="149" cy="237" rx="82" ry="7" fill="#191628"/>
+<g transform="rotate(8 150 130)"><path fill="#fff8e7" d="M60 211Q78 175 77 104C77 6 222 4 222 107Q223 175 250 199Q233 225 202 201Q175 232 149 207Q116 236 95 206Q75 221 60 211"/><g fill="#28243c"><ellipse cx="122" cy="94" rx="6" ry="12"/><ellipse cx="165" cy="94" rx="6" ry="12"/><path d="M136 112h15v3h-15z"/></g><path fill="#b39ae7" d="M137 129h20l-6 11 10 39-14 14-13-14 9-39z"/></g>
+<path d="M80 150H50q-20 25 29 25" fill="none" stroke="#dfa955" stroke-width="9"/><path fill="#ffc773" d="M65 140h58l-5 48H70z"/><text x="73" y="170" font-size="14">OT ☾</text><path stroke="#eee" fill="none" stroke-width="3" d="M86 130q-14-12 0-23M27 52h22m-11-11v22m212 31h25m-12-12v25"/></svg>
+<h1>人都下班了，<br><em>誰還在印東西？</em></h1><button id="write">＋　匿名投稿</button></header>
+<section><h2>最新怪談</h2><button id="random">隨機讀一篇 ↗</button></section><main></main><footer><small>午夜茶水間　·　非官方社群</small></footer>
+<dialog><button id="close">×</button><div id="panel"></div><div id="msg" role="alert"></div></dialog>
+<script type="module">
+const $=s=>document.querySelector(s), d=$('dialog'),panel=$('#panel')
+let me,rows
+import cfg from './config.js'
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'
+import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,signOut,sendPasswordResetEmail} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js'
+import {getFirestore,getDoc,getDocs,collection,doc,writeBatch,serverTimestamp,limit,orderBy,query,startAfter} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js'
+const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app)
+const items=p=>p?collection(db,'stories',p,'comments'):collection(db,'stories')
+async function page(parent,cursor){
+ const snapshot=await getDocs(query(items(parent),orderBy('created','desc'),...(cursor?[startAfter(cursor)]:[]),limit(20)))
+ return {rows:snapshot.docs.map(x=>({...x.data(),id:x.id,created:x.data().created.toMillis()})),last:snapshot.docs.at(-1)}
+}
+function more(target,parent,result){
+ if(result.rows.length!==20)return
+ const button=document.createElement('button')
+ button.textContent='讀取更早的'+(parent?'留言':'故事')
+ button.onclick=run(async()=>{
+  button.disabled=true
+  try{
+   const a=await page(parent,result.last)
+   button.remove()
+   if(!parent)rows.push(...a.rows)
+   a.rows.forEach(p=>target.append(card(p,!parent)))
+   more(target,parent,a)
+  }finally{button.disabled=false}
+ })
+ target.append(button)
+}
+async function api(path,x={}){
+ await auth.authStateReady()
+ if(path==='logout')return signOut(auth)
+ if(path==='register'||path==='login'){
+  const fn=path==='register'?createUserWithEmailAndPassword:signInWithEmailAndPassword
+  const {user}=await fn(auth,x.name.trim(),x.password)
+  if(!user.emailVerified){
+   try{await sendEmailVerification(user)}finally{await signOut(auth)}
+   throw Error('驗證信已寄出，請點選信中連結後再登入。')
+  }
+  return
+ }
+ const u=auth.currentUser
+ if(path==='list')return {...await page(x.parent),me:u?.emailVerified?{ibm:(await getDoc(doc(db,'verified',u.uid))).exists()}:null}
+ if(!u?.emailVerified)throw Error('請先驗證信箱並登入')
+ if(!x.body.trim()||(!x.parent&&!x.title.trim()))throw Error('請填寫完整內容')
+ const ref=doc(items(x.parent)),batch=writeBatch(db)
+ batch.set(ref,{title:x.title?.trim()||'',body:x.body.trim(),badge:x.badge===true,created:serverTimestamp()})
+ batch.set(doc(db,'authors',ref.id),{uid:u.uid})
+ batch.set(doc(db,'cooldown',u.uid),{at:serverTimestamp()})
+ try{await batch.commit()}catch(e){if(e.code==='permission-denied')throw Error('請間隔 15 秒再發文，或重新確認帳號權限。');throw e}
+}
+
+function run(fn){return async e=>{e?.preventDefault();$('#msg').textContent='';try{await fn(e)}catch(err){if(d.open)$('#msg').textContent=err.message;else alert(err.message)}}}
+function openBox(html){panel.innerHTML=html;$('#msg').textContent='';if(!d.open)d.showModal();d.scrollTop=0}
+$('#close').onclick=()=>d.close()
+function login(next){
+ openBox('<h2>夜班報到</h2><form><input name="user" type=email placeholder="電子信箱" required><input type=password autocomplete=current-password minlength=12 name="pw" placeholder="密碼至少 12 字元" required><aside>請使用獨立密碼，勿使用公司密碼。IBM 徽章由管理員另行核實。</aside><button value="login">登入</button> <button value="register">註冊並寄驗證信</button> <button type=button id=reset>忘記密碼</button></form>')
+ $('#reset').onclick=run(async()=>{await sendPasswordResetEmail(auth,$('form').user.value.trim());$('#msg').textContent='請查看信箱。'})
+ $('form').onsubmit=run(async e=>{const f=e.target;await api(e.submitter.value,{name:f.user.value,password:f.pw.value});d.close();await load();if(next)await next()})
+}
+function card(p,short=false){
+ const el=document.createElement('article')
+ el.innerHTML='<small></small><h3></h3><p></p>'
+ el.firstChild.textContent=(p.badge?'匿名 · IBM ✓':'匿名')+'　'+new Date(p.created).toLocaleString('zh-TW')+'　#'+p.id
+ el.children[1].textContent=p.title
+ el.lastChild.textContent=short&&p.body.length>90?p.body.slice(0,90)+'…':p.body
+ if(short){el.tabIndex=0;el.onclick=run(()=>read(p));el.onkeydown=e=>{if(e.key==='Enter')el.click()}}
+ return el
+}
+function editor(p){
+ const f=document.createElement('form')
+ f.innerHTML=(p?'':'<input name="subject" maxlength=80 required placeholder="故事標題">')+'<textarea name="story" required rows="'+(p?3:8)+'" maxlength="'+(p?1000:10000)+'" placeholder="'+(p?'你也碰過嗎？':'事情發生在那天晚上……')+'"></textarea>'+(me.ibm?'<label><input type=checkbox name="badge"> 顯示 IBM 徽章</label>':'')+'<aside>外部讀者可見。請勿透露真名、客戶資料或公司機密。管理員可追溯帳號。</aside><button>'+(p?'送出留言':'發布故事')+'</button>'
+ panel.append(f)
+ f.onsubmit=run(async()=>{const btn=f.querySelector('button');btn.disabled=true;try{await api('post',{parent:p?.id||0,title:f.subject?.value,body:f.story.value,badge:!!f.badge?.checked});if(p)await read(p);else{d.close();await load()}}finally{btn.disabled=false}})
+}
+async function read(p){
+ const a=await api('list',{parent:p.id});me=a.me
+ openBox('');panel.append(card(p));panel.insertAdjacentHTML('beforeend','<h2>留言區</h2>')
+ if(me)editor(p);else{panel.insertAdjacentHTML('beforeend','<button id="join">登入後留言</button>');$('#join').onclick=()=>login(()=>read(p))}
+ a.rows.forEach(x=>panel.append(card(x)));more(panel,p.id,a)
+}
+function write(){if(!me)return login(write);openBox('<h2>今晚，換你說</h2>');editor()}
+$('#write').onclick=write
+$('#random').onclick=run(()=>rows.length?read(rows[Math.floor(Math.random()*rows.length)]):write())
+async function load(){
+ const a=await api('list');me=a.me;rows=a.rows
+ $('#auth').textContent=me?(me.ibm?'IBM ✓ · ':'')+'登出':'登入 / 註冊'
+ $('#auth').onclick=run(async()=>{if(!me)return login();await api('logout');await load()})
+ $('main').replaceChildren(...rows.map(x=>card(x,true)))
+ more($('main'),0,a);if(!rows.length)$('main').textContent='目前只有冰箱在嗡嗡叫。來分享第一篇怪談吧！'
+}
+if(cfg.projectId==='REPLACE_ME') $('main').textContent='尚未連接 Firebase，請先完成部署設定。'
+else run(load)()
+</script></html>
