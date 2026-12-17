@@ -1,7 +1,67 @@
-<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>午夜茶水間</title>
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1, interactive-widget=resizes-content"><title>午夜茶水間</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1100px;padding:0 5%;background:#f7f4ed;color:#242136;font:16px/1.8 system-ui}nav,section{display:flex;align-items:center;justify-content:space-between;padding:22px 0}b,h1,h2,h3{font-family:Georgia,serif}b{font-size:21px}small{letter-spacing:2px;font-size:12px}button,input,textarea{font:inherit;border-radius:14px;border:1px solid #ccc;padding:10px 16px}button{cursor:pointer;background:#28243c;color:white;border:none;font-weight:bold}button:hover{background:#584583}header{background:#28243c;color:#faf6ec;border-radius:26px;padding:5%;position:relative;overflow:hidden}header small,em{color:#d1baff}h1{font-size:clamp(28px,5vw,54px);line-height:1.35;margin:20px 0 32px;position:relative}em{font-style:normal}header button{background:#d1baff;color:#28243c}header button:hover{background:white}svg{position:absolute;right:3%;width:36%;top:5%;height:90%}article{border-top:1px solid #cec9c1;padding:22px 4px;overflow-wrap:anywhere}article p{white-space:pre-wrap;margin:8px 0}main article{cursor:pointer}main article:hover{color:#705299}h2,h3{margin:4px 0}h3{font-size:23px}dialog{border:0;background:#faf8f1;color:inherit;border-radius:20px;width:min(94%,620px);padding:28px;overflow-wrap:anywhere}dialog::backdrop{background:#151126aa}input:not([type=checkbox]),textarea{width:100%;margin:7px 0}label,aside{display:block;margin:12px 0;color:#645a76;font-size:14px}#close{float:right;padding:3px 12px}#msg{color:#982948}footer{padding:30px 0;text-align:center;color:#685f76}@media(max-width:600px){svg{width:31%;right:0;top:16%}header{padding:25px 14px}h1{font-size:6.3vw}nav button{font-size:13px}small{letter-spacing:1px}}
 .meter{font-size:14px;color:#593983;font-weight:650;margin:12px 0;line-height:1.9}.scores{display:flex;gap:6px}.scores button{flex:1;padding:9px 1px;font-size:14px;color:#493466;background:#eee8f7}.scores button:hover,.scores button[aria-pressed=true]{background:#54357d;color:white}.scores button:disabled{opacity:.55}
+
+html{-webkit-text-size-adjust:100%}
+html:has(dialog[open]){overflow:hidden}
+button,summary,main article{touch-action:manipulation}
+:focus-visible{outline:3px solid #9772d7;outline-offset:2px}
+dialog{max-height:92vh;max-height:92dvh;overscroll-behavior:contain;scroll-padding:58px 0 20px}
+.dialogBar{position:sticky;top:-28px;background:#faf8f1;z-index:3;display:flex;justify-content:space-between;align-items:center;color:#645a76;font-size:14px;padding:4px 0;border-bottom:1px solid #e2dce8;margin-bottom:12px}
+#close{width:44px;height:44px;line-height:1;font-size:25px;border-radius:50%}
+article small{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;letter-spacing:0;color:#645a76;line-height:1.6}
+article small>*{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.company{border-radius:8px;background:#ece5f7;color:#513979;padding:2px 8px;font-weight:650}
+.postID{font:11px monospace}
+.companyResults{max-height:210px;max-height:min(32dvh,240px);overflow-y:auto;overscroll-behavior:contain}
+.companyResults strong{display:block;font-size:13px;padding:5px 10px;color:#645a76;background:#f1edf6}
+.companyResults button,.customChoice{display:block;text-align:left;width:100%;min-height:46px;background:transparent;color:#342750;font-weight:500;padding:8px 10px;border-radius:8px;white-space:normal}
+.companyResults button:hover,.customChoice:hover{background:#ece5f7}
+.customChoice{color:#65428d;border-top:1px solid #e1dbea;font-weight:650}
+details summary{padding:9px 10px;min-height:46px}
+details[open] summary{background:#f1edf6;border-radius:10px}
+input:not([type=checkbox]),textarea{font-size:16px;min-width:0;color:#242136;line-height:1.55}
+input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#54357d}
+#msg:not(:empty){position:sticky;bottom:0;background:#fff0ef;padding:10px;border-radius:10px}
+@media(max-width:760px){
+ body{padding:0 max(14px,env(safe-area-inset-left)) 0 max(14px,env(safe-area-inset-right));line-height:1.6}
+ nav,section{gap:8px;flex-wrap:wrap;padding:12px 0}
+ nav b{font-size:18px;letter-spacing:-.5px}
+ nav button,#random{font-size:14px;padding:8px 12px}
+ button{min-height:44px}
+ header{padding:16px 18px;border-radius:20px}
+ header small{display:block;font-size:10px;letter-spacing:1px}
+ header svg{width:33%;height:85%;top:8%;right:1%;pointer-events:none}
+ h1{font-size:clamp(21px,6.2vw,31px);line-height:1.3;margin:8px 0 14px}
+ h2{font-size:20px}
+ #write{padding:8px 18px;font-size:15px}
+ #random{background:transparent;color:#53367a;padding-right:4px}
+ main article{background:#fffdf8;border:1px solid #e7e1da;border-radius:16px;padding:14px;margin-bottom:12px}
+ main article:active{background:#f1edf9}
+ main article .postID{display:none}
+ main article time{margin-left:auto}
+ main article h3,main article p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+ main article p{white-space:normal;color:#514d5c;font-size:15px;line-height:1.55;margin:5px 0}
+ h3{font-size:20px;line-height:1.4;margin:9px 0 6px}
+ h3:empty{display:none}
+ .meter{font-size:13px;line-height:1.65;border-top:1px solid #eee8e3;margin:10px 0 0;padding:9px 0 0}
+ .scores{margin-top:10px;gap:5px}
+ .scores button{min-width:0;min-height:46px;border-radius:11px;font-size:15px}
+ dialog{width:100%;max-width:100%;height:100%;height:100dvh;max-height:100%;max-height:100dvh;margin:0;border-radius:0;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+ .dialogBar{top:0;padding-top:max(7px,env(safe-area-inset-top));padding-bottom:7px}
+ #panel article{padding:14px 0}
+ #panel article:first-child{border:0;padding-top:2px}
+ #panel article p{line-height:1.85}
+ #panel article .meter{margin-bottom:12px}
+ form>button,#join,main>button,#panel>button{width:100%;margin:5px 0}
+ form>button:not(:first-of-type){background:#ede6f7;color:#473064}
+ form aside,form label{margin:8px 0}
+ input:not([type=checkbox]),textarea{padding:11px 12px}
+ textarea{min-height:112px;max-height:40vh;max-height:40dvh}
+ footer{padding:18px 0 calc(18px + env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){nav b{font-size:16px}nav button{font-size:13px;padding:8px}header{padding:14px}header small{letter-spacing:.3px}.scores{gap:4px}}
 </style>
 <nav><b>☾　午夜茶水間</b><button id="auth">登入 / 註冊</button></nav>
 <header><small>MIDNIGHT PANTRY　 /　 00:00</small>
@@ -10,7 +70,7 @@
 <path d="M80 150H50q-20 25 29 25" fill="none" stroke="#dfa955" stroke-width="9"/><path fill="#ffc773" d="M65 140h58l-5 48H70z"/><text x="73" y="170" font-size="14">OT ☾</text><path stroke="#eee" fill="none" stroke-width="3" d="M86 130q-14-12 0-23M27 52h22m-11-11v22m212 31h25m-12-12v25"/></svg>
 <h1>人都下班了，<br><em>誰還在印東西？</em></h1><button id="write">＋　匿名投稿</button></header>
 <section><h2>最新怪談</h2><button id="random">隨機讀一篇 ↗</button></section><main></main><footer><small>午夜茶水間　·　非官方社群</small></footer>
-<dialog><button id="close">×</button><div id="panel"></div><div id="msg" role="alert"></div></dialog>
+<dialog aria-label="午夜茶水間"><div class="dialogBar"><strong>☾　午夜茶水間</strong><button id="close" autofocus aria-label="關閉">×</button></div><div id="panel"></div><div id="msg" role="alert"></div></dialog>
 <script type="module">
 const $=s=>document.querySelector(s), d=$('dialog'),panel=$('#panel')
 let me,rows=[],ratingReady=false
@@ -157,11 +217,14 @@ function card(p,short=false){
  el.innerHTML='<small></small><h3></h3><p></p>'
  const tag=p.title&&p.body.match(/^【涉及公司：([^\n]{1,60})】\n/)
  const {name,content:displayBody}=decodePost(tag?p.body.slice(tag[0].length):p.body)
- el.firstChild.textContent=(name==='匿名'?name:'暱稱「'+name+'」')+(p.badge?' · IBM ✓':'')+'　'+new Date(p.created).toLocaleString('zh-TW')+'　#'+p.id
- if(tag){
-  el.firstChild.textContent+=' · 涉及公司：'+tag[1]
-
+ const meta=el.firstChild
+ function info(type,value,cls){
+  const node=document.createElement(type);node.textContent=value;node.className=cls;meta.append(node)
  }
+ if(tag)info('span',tag[1],'company')
+ info('span',(name==='匿名'?name:'暱稱「'+name+'」')+(p.badge?' · IBM ✓':''),'author')
+ info('time',new Date(p.created).toLocaleString('zh-TW',{year:'numeric',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}),'posted')
+ info('span','#'+p.id,'postID')
  el.children[1].textContent=p.title
  el.lastChild.textContent=short&&displayBody.length>90?displayBody.slice(0,90)+'…':displayBody
  if(!p.parent&&(ratingReady||p.viewers!==undefined)){
@@ -182,7 +245,7 @@ function card(p,short=false){
   })
   el.append(remove)
  }
- if(short){el.tabIndex=0;el.onclick=run(()=>read(p));el.onkeydown=e=>{if(e.key==='Enter')el.click()}}
+ if(short){el.setAttribute('role','button');el.setAttribute('aria-label','閱讀 '+p.title);el.tabIndex=0;el.onclick=run(()=>read(p));el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}}}
  return el
 }
 function companyPicker(f){
@@ -193,25 +256,32 @@ function companyPicker(f){
  }
  const box=document.createElement('div')
  box.innerHTML=`<aside>故事涉及的公司（公開顯示）</aside>
- <details style="border:1px solid #bcb2ca;border-radius:12px;padding:10px">
+ <details style="border:1px solid #bcb2ca;border-radius:12px;padding:4px">
  <summary style="cursor:pointer">IBM</summary>
  <input type="search" aria-label="搜尋公司" placeholder="搜尋公司、英文簡稱或產業">
- <select size="6" aria-label="公司清單" style="width:100%;font:inherit;border:none;background:transparent;color:inherit"></select>
- <div tabindex="0" role="button" style="padding:8px;cursor:pointer;color:#704994">其他 · 自行填寫</div>
+ <div class="companyResults" role="group" aria-label="公司清單"></div>
+ <button type="button" class="customChoice">其他 · 自行填寫</button>
  </details><input disabled hidden required maxlength="60" pattern=".*\\S.*" aria-label="其他公司名稱" placeholder="請填寫公司名稱（最多 60 字）">`
  f.prepend(box)
  const [search,custom]=box.querySelectorAll('input')
- const menu=box.querySelector('details'), label=box.querySelector('summary'), list=box.querySelector('select'), other=box.querySelector('div')
+ const menu=box.querySelector('details'), label=box.querySelector('summary'), list=box.querySelector('.companyResults'), other=box.querySelector('.customChoice')
  function filter(){
   list.replaceChildren()
   const q=search.value.trim().toLowerCase().replaceAll('台','臺')
   for(const [industry,names] of Object.entries(groups)){
-   const g=document.createElement('optgroup');g.label=industry
-   for(const n of names)if((industry+n).toLowerCase().replaceAll('台','臺').includes(q))g.append(new Option(n,n.startsWith('IBM ')?'IBM':n))
-   if(g.children.length)list.append(g)
+   const matches=names.filter(n=>(industry+n).toLowerCase().replaceAll('台','臺').includes(q))
+   if(!matches.length)continue
+   const title=document.createElement('strong');title.textContent=industry;list.append(title)
+   for(const n of matches){
+    const choice=document.createElement('button')
+    choice.type='button';choice.textContent=n;choice.value=n.startsWith('IBM ')?'IBM':n
+    choice.onclick=()=>choose(choice.value)
+    list.append(choice)
+   }
   }
-  list.hidden=!list.length
-  other.textContent=list.length?'其他 · 自行填寫':'查無公司，選擇其他並填寫'
+  list.scrollTop=0
+  list.hidden=!list.children.length
+  other.textContent=list.hidden?'查無公司，選擇其他並填寫':'其他 · 自行填寫'
  }
  function choose(value){
   label.textContent=value||'其他'
@@ -220,19 +290,15 @@ function companyPicker(f){
   if(value)label.focus()
   else{if(search.value.trim())custom.value=search.value.trim().slice(0,60);custom.focus()}
  }
- menu.ontoggle=()=>{if(menu.open){search.value='';filter();search.focus()}}
+ menu.ontoggle=()=>{if(menu.open){search.value='';filter();if(!matchMedia('(pointer: coarse)').matches)search.focus()}}
  search.oninput=filter
- search.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();choose(list.options[0]?.value)}}
- list.onchange=()=>{if(list.value)choose(list.value)}
- list.onclick=e=>{if(e.target.tagName==='OPTION')choose(e.target.value)}
- list.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(list.value)choose(list.value)}}
+ search.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();choose(list.querySelector('button')?.value)}}
  other.onclick=()=>choose()
- other.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();choose()}}
  return ()=>custom.disabled?label.textContent:custom.value.trim()
 }
 function editor(p){
  const f=document.createElement('form')
- f.innerHTML=(p?'':'<input name="subject" maxlength=80 required placeholder="故事標題">')+'<textarea name="story" required rows="'+(p?3:8)+'" maxlength="'+(p?1000:10000)+'" placeholder="'+(p?'你也碰過嗎？':'事情發生在那天晚上……')+'"></textarea>'+(me.ibm?'<label><input type=checkbox name="badge"> 顯示 IBM 徽章</label>':'')+'<aside>外部讀者可見。請勿透露真名、客戶資料或公司機密。管理員可追溯帳號。</aside><button>'+(p?'送出留言':'發布故事')+'</button>'
+ f.innerHTML=(p?'':'<input name="subject" maxlength=80 required aria-label="故事標題" placeholder="故事標題">')+'<textarea name="story" aria-label="內容" required rows="'+(p?3:8)+'" maxlength="'+(p?1000:10000)+'" placeholder="'+(p?'你也碰過嗎？':'事情發生在那天晚上……')+'"></textarea>'+(me.ibm?'<label><input type=checkbox name="badge"> 顯示 IBM 徽章</label>':'')+'<aside>外部讀者可見。請勿透露真名、客戶資料或公司機密。管理員可追溯帳號。</aside><button type="submit">'+(p?'送出留言':'發布故事')+'</button>'
  f.insertAdjacentHTML('afterbegin','<label>顯示名稱（選填，最多 20 字）<input name="alias" maxlength="20" autocomplete="off" placeholder="例如：夜班工程師（留白顯示匿名）"></label><aside aria-live="polite" class="aliasPreview"></aside>')
  const preview=f.querySelector('.aliasPreview')
  const updateAlias=()=>{
@@ -246,7 +312,7 @@ function editor(p){
  updateAlias()
  const company=p?null:companyPicker(f)
  panel.append(f)
- f.onsubmit=run(async()=>{const btn=f.querySelector('button');btn.disabled=true;try{await api('post',{parent:p?.id||0,alias:f.alias.value,company:company?.(),title:f.subject?.value,body:f.story.value,badge:!!f.badge?.checked});if(p)await read(p);else{d.close();await load()}}finally{btn.disabled=false}})
+ f.onsubmit=run(async()=>{const btn=f.querySelector('button[type=submit]');btn.disabled=true;try{await api('post',{parent:p?.id||0,alias:f.alias.value,company:company?.(),title:f.subject?.value,body:f.story.value,badge:!!f.badge?.checked});if(p)await read(p);else{d.close();await load()}}finally{btn.disabled=false}})
 }
 async function read(p){
  const a=await api('list',{parent:p.id});me=a.me
