@@ -12,7 +12,8 @@
 <dialog><button id="close">×</button><div id="panel"></div><div id="msg" role="alert"></div></dialog>
 <script type="module">
 const $=s=>document.querySelector(s), d=$('dialog'),panel=$('#panel')
-let me,rows
+let me,rows=[]
+$('#auth').onclick=()=>login()
 import cfg from './config.js'
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'
 import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,signOut,sendPasswordResetEmail} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js'
@@ -62,7 +63,7 @@ async function api(path,x={}){
  try{await batch.commit()}catch(e){if(e.code==='permission-denied')throw Error('請間隔 15 秒再發文，或重新確認帳號權限。');throw e}
 }
 
-function run(fn){return async e=>{e?.preventDefault();$('#msg').textContent='';try{await fn(e)}catch(err){if(d.open)$('#msg').textContent=err.message;else alert(err.message)}}}
+function run(fn){return async e=>{e?.preventDefault();$('#msg').textContent='';try{await fn(e)}catch(err){if(d.open)$('#msg').textContent=err.message;else $('main').textContent='讀取失敗，請重新整理。 '+err.message}}}
 function openBox(html){panel.innerHTML=html;$('#msg').textContent='';if(!d.open)d.showModal();d.scrollTop=0}
 $('#close').onclick=()=>d.close()
 function login(next){
