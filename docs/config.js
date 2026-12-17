@@ -1,0 +1,1 @@
+export default {apiKey:"AIzaSyBjSk-jtlxjk-DP8c6hJgqcRoIY521QH4k",authDomain:"midnight-pantry-38acf.firebaseapp.com",projectId:"midnight-pantry-38acf",appId:"1:932668740688:web:c824d7aa353286fda42d55"}
