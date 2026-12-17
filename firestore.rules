@@ -32,6 +32,32 @@ service cloud.firestore {
    allow list: if request.query.limit<=20;
    allow delete: if admin();
    allow create: if valid(id,false);
+   function validStats(){
+    let reader=/databases/$(database)/documents/stories/$(id)/readers/$(request.auth.uid);
+    let seen=exists(reader);
+    let old=seen ? get(reader).data.score : 0;
+    let score=getAfter(reader).data.score;
+    let a=resource.data;
+    let b=request.resource.data;
+    return b.diff(a).affectedKeys().hasOnly(['viewers','votes','total'])
+     && (!seen || score!=old)
+     && b.viewers==a.get('viewers',0)+(seen ? 0 : 1)
+     && b.votes==a.get('votes',0)+(old==0 && score>0 ? 1 : 0)
+     && b.total==a.get('total',0)+score-old;
+   }
+   allow update: if signed() && validStats();
+   match /readers/{uid}{
+    function validReader(){
+     let story=/databases/$(database)/documents/stories/$(id);
+     let d=request.resource.data;
+     return signed() && request.auth.uid==uid && d.keys().hasOnly(['score'])
+      && d.score is int && d.score>=0 && d.score<=5
+      && exists(story) && getAfter(story).data!=get(story).data;
+    }
+    allow get: if signed() && request.auth.uid==uid;
+    allow create: if validReader();
+    allow update: if validReader() && request.resource.data.score>0;
+   }
    match /comments/{cid}{
     allow list: if request.query.limit<=20 && exists(/databases/$(database)/documents/stories/$(id));
     allow delete: if admin();
