@@ -10,7 +10,12 @@ service cloud.firestore {
    let d=request.resource.data;
    let uid=request.auth.uid;
    return signed() && id.matches('[a-zA-Z0-9]{20}')
-    && d.keys().hasOnly(['title','body','created','badge'])
+    && d.keys().hasOnly(['title','body','created','badge','tags','poll'])
+    && (!('tags' in d) || (!reply && d.tags is list && d.tags.size()<=8 && d.tags.hasOnly([0,1,2,3,4,5,6,7])))
+    && (!('poll' in d) || (!reply && d.poll is list && d.poll.size()>=2 && d.poll.size()<=5
+     && d.poll[0] is string && d.poll[1] is string && (d.poll.size()<3 || d.poll[2] is string)
+     && (d.poll.size()<4 || d.poll[3] is string) && (d.poll.size()<5 || d.poll[4] is string)
+     && d.poll.join('').size()<=300))
     && d.created==request.time && d.title is string && d.title.size()<=80
     && (reply ? d.title=='' : d.title.size()>0)
     && d.body is string && d.body.size()>0 && d.body.size()<=(reply ? 1000 : 10000)
@@ -26,6 +31,37 @@ service cloud.firestore {
   match /cooldown/{uid}{
    allow create,update: if signed() && uid==request.auth.uid && request.resource.data.keys().hasOnly(['at'])
     && request.resource.data.at==request.time && (!exists(/databases/$(database)/documents/cooldown/$(uid)) || request.time>=resource.data.at+duration.value(15,'s'));
+  }
+  match /tallies/{id}/groups/{kind}{
+   function allowedGroup(){
+    return (kind=='mood' && id.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}'))
+     || (kind=='react' && exists(/databases/$(database)/documents/stories/$(id)))
+     || (kind=='poll' && get(/databases/$(database)/documents/stories/$(id)).data.poll.size()>=
+      {'a':1,'b':2,'c':3,'d':4,'e':5}[getAfter(/databases/$(database)/documents/tallies/$(id)/groups/$(kind)/ballots/$(request.auth.uid)).data.pick]);
+   }
+   function correctChange(){
+    let path=/databases/$(database)/documents/tallies/$(id)/groups/$(kind)/ballots/$(request.auth.uid);
+    let old=exists(path) ? get(path).data.pick : 'none';
+    let pick=getAfter(path).data.pick;
+    let a=resource==null ? {} : resource.data;
+    let b=request.resource.data;
+    return old!=pick && b[pick] is int && b[pick]==a.get(pick,0)+1
+     && (old=='none' ? b.diff(a).affectedKeys().hasOnly([pick])
+      : b.diff(a).affectedKeys().hasOnly([pick,old]) && b[old] is int && b[old]==a[old]-1 && b[old]>=0);
+   }
+   allow get: if true;
+   allow create,update: if signed() && allowedGroup() && correctChange();
+   match /ballots/{uid}{
+    function paired(){
+     let path=/databases/$(database)/documents/tallies/$(id)/groups/$(kind);
+     let b=request.resource.data;
+     return b.keys().hasOnly(['pick']) && b.pick is string
+      && (b.pick in ['a','b','c','d','e'] || (kind=='react' && b.pick in ['f','g']))
+      && getAfter(path).data[b.pick]==(exists(path) ? get(path).data.get(b.pick,0) : 0)+1;
+    }
+    allow get: if signed() && request.auth.uid==uid;
+    allow create,update: if signed() && request.auth.uid==uid && paired();
+   }
   }
   match /stories/{id}{
    allow get: if true;
