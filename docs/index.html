@@ -17,12 +17,12 @@ $('#auth').onclick=()=>login()
 import cfg from './config.js'
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'
 import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,signOut,sendPasswordResetEmail} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js'
-import {getFirestore,getDoc,getDocs,collection,doc,writeBatch,serverTimestamp,limit,orderBy,query,startAfter} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js'
+import {deleteDoc,getFirestore,getDoc,getDocs,collection,doc,writeBatch,serverTimestamp,limit,orderBy,query,startAfter} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js'
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app)
 const items=p=>p?collection(db,'stories',p,'comments'):collection(db,'stories')
 async function page(parent,cursor){
  const snapshot=await getDocs(query(items(parent),orderBy('created','desc'),...(cursor?[startAfter(cursor)]:[]),limit(20)))
- return {rows:snapshot.docs.map(x=>({...x.data(),id:x.id,created:x.data().created.toMillis()})),last:snapshot.docs.at(-1)}
+ return {rows:snapshot.docs.map(x=>({...x.data(),parent:parent||null,id:x.id,created:x.data().created.toMillis()})),last:snapshot.docs.at(-1)}
 }
 function more(target,parent,result){
  if(result.rows.length!==20)return
@@ -53,7 +53,7 @@ async function api(path,x={}){
   return
  }
  const u=auth.currentUser
- if(path==='list')return {...await page(x.parent),me:u?.emailVerified?{ibm:(await getDoc(doc(db,'verified',u.uid))).exists()}:null}
+ if(path==='list')return {...await page(x.parent),me:u?.emailVerified?{admin:await getDoc(doc(db,'private','board')).then(x=>x.exists()).catch(e=>{if(e.code==='permission-denied')return false;throw e}),ibm:(await getDoc(doc(db,'verified',u.uid))).exists()}:null}
  if(!u?.emailVerified)throw Error('請先驗證信箱並登入')
  if(!x.body.trim()||(!x.parent&&!x.title.trim()))throw Error('請填寫完整內容')
  const ref=doc(items(x.parent)),batch=writeBatch(db)
@@ -77,6 +77,17 @@ function card(p,short=false){
  el.firstChild.textContent=(p.badge?'匿名 · IBM ✓':'匿名')+'　'+new Date(p.created).toLocaleString('zh-TW')+'　#'+p.id
  el.children[1].textContent=p.title
  el.lastChild.textContent=short&&p.body.length>90?p.body.slice(0,90)+'…':p.body
+ if(!short&&me?.admin){
+  const remove=document.createElement('button')
+  remove.textContent=p.parent?'管理員 · 刪除留言':'管理員 · 刪除故事'
+  remove.onclick=run(async()=>{
+   if(!confirm(p.parent?'永久刪除這則留言？':'永久刪除故事？下方留言將無法公開讀取，資料庫仍保留子集合。'))return
+   await deleteDoc(doc(items(p.parent),p.id))
+   if(p.parent)el.remove()
+   else{d.close();await load()}
+  })
+  el.append(remove)
+ }
  if(short){el.tabIndex=0;el.onclick=run(()=>read(p));el.onkeydown=e=>{if(e.key==='Enter')el.click()}}
  return el
 }
@@ -97,7 +108,7 @@ $('#write').onclick=write
 $('#random').onclick=run(()=>rows.length?read(rows[Math.floor(Math.random()*rows.length)]):write())
 async function load(){
  const a=await api('list');me=a.me;rows=a.rows
- $('#auth').textContent=me?(me.ibm?'IBM ✓ · ':'')+'登出':'登入 / 註冊'
+ $('#auth').textContent=me?(me.admin?'管理員 · ':'')+(me.ibm?'IBM ✓ · ':'')+'登出':'登入 / 註冊'
  $('#auth').onclick=run(async()=>{if(!me)return login();await api('logout');await load()})
  $('main').replaceChildren(...rows.map(x=>card(x,true)))
  more($('main'),0,a);if(!rows.length)$('main').textContent='目前只有冰箱在嗡嗡叫。來分享第一篇怪談吧！'
