@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function signed(){return request.auth != null && request.auth.token.email_verified == true;}
+  function valid(id,reply){
+   let d=request.resource.data;
+   let uid=request.auth.uid;
+   return signed() && id.matches('[a-zA-Z0-9]{20}')
+    && d.keys().hasOnly(['title','body','created','badge'])
+    && d.created==request.time && d.title is string && d.title.size()<=80
+    && (reply ? d.title=='' : d.title.size()>0)
+    && d.body is string && d.body.size()>0 && d.body.size()<=(reply ? 1000 : 10000)
+    && d.badge is bool && (!d.badge || exists(/databases/$(database)/documents/verified/$(uid)))
+    && !exists(/databases/$(database)/documents/authors/$(id))
+    && getAfter(/databases/$(database)/documents/authors/$(id)).data.uid==uid
+    && getAfter(/databases/$(database)/documents/cooldown/$(uid)).data.at==request.time;
+  }
+  match /verified/{uid}{allow get: if signed() && uid==request.auth.uid;}
+  match /authors/{id}{
+   allow create: if signed() && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid==request.auth.uid;
+  }
+  match /cooldown/{uid}{
+   allow create,update: if signed() && uid==request.auth.uid && request.resource.data.keys().hasOnly(['at'])
+    && request.resource.data.at==request.time && (!exists(/databases/$(database)/documents/cooldown/$(uid)) || request.time>=resource.data.at+duration.value(15,'s'));
+  }
+  match /stories/{id}{
+   allow get: if true;
+   allow list: if request.query.limit<=20;
+   allow create: if valid(id,false);
+   match /comments/{cid}{
+    allow list: if request.query.limit<=20 && exists(/databases/$(database)/documents/stories/$(id));
+    allow create: if exists(/databases/$(database)/documents/stories/$(id)) && valid(cid,true);
+   }
+  }
+ }
+}
