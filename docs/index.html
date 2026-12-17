@@ -1,6 +1,7 @@
 <!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>午夜茶水間</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1100px;padding:0 5%;background:#f7f4ed;color:#242136;font:16px/1.8 system-ui}nav,section{display:flex;align-items:center;justify-content:space-between;padding:22px 0}b,h1,h2,h3{font-family:Georgia,serif}b{font-size:21px}small{letter-spacing:2px;font-size:12px}button,input,textarea{font:inherit;border-radius:14px;border:1px solid #ccc;padding:10px 16px}button{cursor:pointer;background:#28243c;color:white;border:none;font-weight:bold}button:hover{background:#584583}header{background:#28243c;color:#faf6ec;border-radius:26px;padding:5%;position:relative;overflow:hidden}header small,em{color:#d1baff}h1{font-size:clamp(28px,5vw,54px);line-height:1.35;margin:20px 0 32px;position:relative}em{font-style:normal}header button{background:#d1baff;color:#28243c}header button:hover{background:white}svg{position:absolute;right:3%;width:36%;top:5%;height:90%}article{border-top:1px solid #cec9c1;padding:22px 4px;overflow-wrap:anywhere}article p{white-space:pre-wrap;margin:8px 0}main article{cursor:pointer}main article:hover{color:#705299}h2,h3{margin:4px 0}h3{font-size:23px}dialog{border:0;background:#faf8f1;color:inherit;border-radius:20px;width:min(94%,620px);padding:28px;overflow-wrap:anywhere}dialog::backdrop{background:#151126aa}input:not([type=checkbox]),textarea{width:100%;margin:7px 0}label,aside{display:block;margin:12px 0;color:#645a76;font-size:14px}#close{float:right;padding:3px 12px}#msg{color:#982948}footer{padding:30px 0;text-align:center;color:#685f76}@media(max-width:600px){svg{width:31%;right:0;top:16%}header{padding:25px 14px}h1{font-size:6.3vw}nav button{font-size:13px}small{letter-spacing:1px}}
+.meter{font-size:14px;color:#593983;font-weight:650;margin:12px 0;line-height:1.9}.scores{display:flex;gap:6px}.scores button{flex:1;padding:9px 1px;font-size:14px;color:#493466;background:#eee8f7}.scores button:hover,.scores button[aria-pressed=true]{background:#54357d;color:white}.scores button:disabled{opacity:.55}
 </style>
 <nav><b>☾　午夜茶水間</b><button id="auth">登入 / 註冊</button></nav>
 <header><small>MIDNIGHT PANTRY　 /　 00:00</small>
@@ -12,12 +13,12 @@
 <dialog><button id="close">×</button><div id="panel"></div><div id="msg" role="alert"></div></dialog>
 <script type="module">
 const $=s=>document.querySelector(s), d=$('dialog'),panel=$('#panel')
-let me,rows=[]
+let me,rows=[],ratingReady=false
 $('#auth').onclick=()=>login()
 import cfg from './config.js'
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'
 import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,signOut,sendPasswordResetEmail} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js'
-import {deleteDoc,getFirestore,getDoc,getDocs,collection,doc,writeBatch,serverTimestamp,limit,orderBy,query,startAfter} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js'
+import {runTransaction,deleteDoc,getFirestore,getDoc,getDocs,collection,doc,writeBatch,serverTimestamp,limit,orderBy,query,startAfter} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js'
 const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app)
 const items=p=>p?collection(db,'stories',p,'comments'):collection(db,'stories')
 async function page(parent,cursor){
@@ -73,6 +74,61 @@ function login(next){
  $('#reset').onclick=run(async()=>{await sendPasswordResetEmail(auth,$('form').user.value.trim());$('#msg').textContent='請查看信箱。'})
  $('form').onsubmit=run(async e=>{const f=e.target;await api(e.submitter.value,{name:f.user.value,password:f.pw.value});d.close();await load();if(next)await next()})
 }
+const levels=['等你開票','還算合理','有點扯','真的很瞎','瞎到傻眼','瞎到離職']
+function summary(p){
+ const avg=p.votes?p.total/p.votes:0
+ const rounded=Math.round(avg*10)/10
+ return (avg?'瞎度 '+rounded.toFixed(1)+' / 5 · '+levels[Math.round(rounded)]:'尚無評分')+'　'+(p.votes||0)+' 票　'+(p.viewers||0)+' 人看過（已登入）'
+}
+async function record(p,value){
+ const user=auth.currentUser
+ if(!user?.emailVerified)throw Error('請先登入')
+ const story=doc(db,'stories',p.id), reader=doc(story,'readers',user.uid)
+ const result=await runTransaction(db,async tx=>{
+  const previous=await tx.get(reader)
+  const data=(await tx.get(story)).data()
+  if(!data)throw Error('文章已移除')
+  const old=previous.data()?.score||0,score=value??old
+  const stats={viewers:(data.viewers||0)+(previous.exists()?0:1),votes:(data.votes||0)+(!old&&score?1:0),total:(data.total||0)+score-old}
+  if(!previous.exists()||score!==old){
+   tx.set(reader,{score})
+   tx.update(story,stats)
+  }
+  return {score,stats}
+ })
+ Object.assign(p,result.stats)
+ for(const item of rows)if(item.id===p.id)Object.assign(item,result.stats)
+ document.querySelectorAll('.meter').forEach(el=>{if(el.dataset.story===p.id)el.textContent=summary(p)})
+ return result.score
+}
+function rating(el,p){
+ const meter=document.createElement('div')
+ meter.className='meter';meter.dataset.story=p.id;meter.textContent=summary(p)
+ el.append(meter)
+ if(!me){
+  const join=document.createElement('button')
+  join.textContent='登入後評瞎度';join.onclick=()=>login(()=>read(p));el.append(join);return
+ }
+ const box=document.createElement('div'),status=document.createElement('aside')
+ box.className='scores';status.setAttribute('role','status')
+ el.append(box,status)
+ const buttons=levels.slice(1).map((name,i)=>{
+  const b=document.createElement('button')
+  b.type='button';b.textContent=(i+1)+' 分';b.title=name;b.setAttribute('aria-label',(i+1)+' 分，'+name)
+  b.onclick=()=>save(i+1);box.append(b);return b
+ })
+ async function save(n){
+  buttons.forEach(b=>b.disabled=true)
+  status.textContent=n?'儲存中…':'讀取評分中…'
+  try{
+   const score=await record(p,n)
+   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i+1===score)))
+   status.textContent=score?'你的評分 · '+score+' 分「'+levels[score]+'」 · 可改分':'這件事有多瞎？ 1 分還算合理，5 分瞎到離職'
+  }catch(e){status.textContent='觀看或評分未能同步，請稍後再試。'}
+  finally{buttons.forEach(b=>b.disabled=false)}
+ }
+ save()
+}
 function card(p,short=false){
  const el=document.createElement('article')
  el.innerHTML='<small></small><h3></h3><p></p>'
@@ -85,6 +141,13 @@ function card(p,short=false){
  el.children[1].textContent=p.title
  const displayBody=tag?p.body.slice(tag[0].length):p.body
  el.lastChild.textContent=short&&displayBody.length>90?displayBody.slice(0,90)+'…':displayBody
+ if(!p.parent&&(ratingReady||p.viewers!==undefined)){
+  if(!short)rating(el,p)
+  else{
+   const meter=document.createElement('div')
+   meter.className='meter';meter.dataset.story=p.id;meter.textContent=summary(p);el.append(meter)
+  }
+ }
  if(!short&&me?.admin){
   const remove=document.createElement('button')
   remove.textContent=p.parent?'管理員 · 刪除留言':'管理員 · 刪除故事'
@@ -162,6 +225,13 @@ $('#write').onclick=write
 $('#random').onclick=run(()=>rows.length?read(rows[Math.floor(Math.random()*rows.length)]):write())
 async function load(){
  const a=await api('list');me=a.me;rows=a.rows
+ ratingReady=false
+ if(me){
+  try{
+   await getDoc(doc(db,'stories',rows[0]?.id||'ratingProbe','readers',auth.currentUser.uid))
+   ratingReady=true
+  }catch{}
+ }
  $('#auth').textContent=me?(me.admin?'管理員 · ':'')+(me.ibm?'IBM ✓ · ':'')+'登出':'登入 / 註冊'
  $('#auth').onclick=run(async()=>{if(!me)return login();await api('logout');await load()})
  $('main').replaceChildren(...rows.map(x=>card(x,true)))
