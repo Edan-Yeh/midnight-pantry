@@ -62,18 +62,88 @@ input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#
  footer{padding:18px 0 calc(18px + env(safe-area-inset-bottom))}
 }
 @media(max-width:360px){nav b{font-size:16px}nav button{font-size:13px;padding:8px}header{padding:14px}header small{letter-spacing:.3px}.scores{gap:4px}}
+
+body{--pine:#28243c;--gold:#d1baff}
+header{background:linear-gradient(120deg,var(--pine) 42%,#121929);isolation:isolate}
+header em,header small{color:var(--gold)}
+header button{background:var(--gold);color:#251d30}
+header svg circle{fill:var(--pine);stroke:var(--gold);stroke-dasharray:2 9;stroke-width:2}
+header h1{font-size:clamp(29px,4.5vw,50px);margin:13px 0}
+#saying{margin:0 0 18px;max-width:62%;font-size:15px}
+#ornament{position:absolute;right:6%;top:12%;font-size:clamp(22px,5vw,56px)}
+#hat{display:none}
+[data-theme=xmas] #hat{display:block}
+[data-theme=xmas] header:before{content:'';position:absolute;inset:-80px 0 0;z-index:-1;background:radial-gradient(circle,#ffffff85 1px,transparent 2px) 0 0/72px 80px,radial-gradient(circle,#ffe6a744 1px,transparent 2px) 31px 28px/80px 80px;animation:snow 12s linear infinite;pointer-events:none}
+@keyframes snow{to{transform:translateY(80px)}}
+@keyframes float{50%{transform:translateY(-6px) rotate(-3deg)}}
+.late{background:#211933;color:#f6f0ff}
+.late header svg{animation:float 4s ease-in-out infinite}
+.late main article,.late dialog:not(#office),.late .dialogBar{background:#fcf9f2;color:#292138}
+.late main article{padding:18px;border-radius:18px;margin-bottom:10px}
+.late #random,.late footer{color:#e2cfff}
+#lateLine{font-size:14px;color:#f3d997;margin:12px 0}
+nav{gap:8px}nav #auth{margin-left:auto}
+.brand{touch-action:manipulation;cursor:pointer;user-select:none}
+.boss,.boss:hover{background:#e9e5dc;color:#393244;padding:8px 12px;font-size:14px;min-height:44px}
+.dialogBar .boss{margin-left:auto;margin-right:10px}
+.hub,.entry,.extras{border:1px solid #dcd6cd;background:#fffcf6;color:#28243c;border-radius:16px;padding:16px;margin:14px 0}
+.hubTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hubTop strong{margin-right:auto}
+.hubTop button{border-radius:30px;padding:8px 14px;background:var(--pine);min-height:44px;font-size:14px}
+.choices,.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 0}
+.choices button,.chips button,.winner{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#eeeaf5;color:#382e53;padding:9px 12px;border:1px solid transparent;border-radius:12px;min-height:44px;font-size:14px;text-align:left;overflow-wrap:anywhere}
+.choices button{background:linear-gradient(to right,#ded6ec var(--pct,0%),#f3f0f7 var(--pct,0%))}
+.choices button:hover,.chips button:hover,.winner:hover{border-color:#725496}
+.choices button[aria-pressed=true],.chips button[aria-pressed=true]{background:var(--pine);color:white}
+.choices strong{font-variant-numeric:tabular-nums;flex:none}
+.mood{display:grid;grid-template-columns:repeat(5,1fr)}
+.poll button,.winner{width:100%}
+.winner{margin-top:6px}
+.chips button[hidden]{display:none}.chips button,.react button{flex:1 1 42%}
+.hub aside{margin-bottom:0}
+.tags{font-size:14px;color:#67408b;margin:8px 0}
+.extras summary{cursor:pointer;font-weight:650}
+.extras{padding:8px}
+.extras label{padding:8px}
+h4{margin:16px 0 4px}
+#office{position:fixed;inset:0;padding:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;border-radius:0;background:#f4f6f7;color:#27363a;font:14px/1.6 system-ui}
+#office::backdrop{background:white}
+#office .top{display:flex;justify-content:space-between;align-items:center;background:#16674e;color:white;padding:16px}
+#office button{font-size:14px;background:transparent;color:inherit;border-radius:0;min-height:44px;padding:8px 12px}
+#worktabs{background:white;display:flex;flex-wrap:wrap}
+#worktabs button[aria-pressed=true]{box-shadow:inset 0 -3px #167551;color:#145a44}
+#sheet{overflow:auto;padding:20px 2%}
+#sheet table{width:100%;background:white;border-collapse:collapse}
+#sheet th,#sheet td{padding:12px;border:1px solid #d6dddf;text-align:left}
+#sheet th{background:#e5eee8}#sheet .bar{background:#3b856f;color:white}
+#sheet pre{padding:24px;background:#202733;color:#bcead0;min-height:65vh;overflow:auto}
+@media(max-width:900px){.mood{grid-template-columns:repeat(2,minmax(0,1fr))}.mood button:last-child{grid-column:span 2}}
+@media(max-width:760px){
+ header h1{font-size:clamp(18px,5.35vw,31px)}
+ #saying{font-size:13px;margin-bottom:12px}
+ .hub{padding:12px}.hubTop strong{width:100%}.hubTop button{flex:1;padding:6px;font-size:14px}
+ .choices button,.chips button{padding:9px 7px;font-size:13px}
+ nav .boss{font-size:12px;padding:6px 8px}
+ nav b{font-size:16px}nav #auth{font-size:13px;padding:7px}
+ .dialogBar .boss{margin-right:5px;font-size:12px}
+ .hub aside{font-size:13px}
+ #sheet th,#sheet td{padding:8px}
+}
+@media(prefers-reduced-motion:reduce){header:before,.late header svg{animation:none!important}}
 </style>
-<nav><b>☾　午夜茶水間</b><button id="auth">登入 / 註冊</button></nav>
-<header><small>MIDNIGHT PANTRY　 /　 00:00</small>
+<nav><b class="brand" title="連點兩下切換工作畫面">☾ 午夜茶水間</b><button id="auth">登入 / 註冊</button><button class="boss" title="Alt + B">老闆來了</button></nav>
+<header><small id="season">MIDNIGHT PANTRY　 /　 00:00</small>
 <svg viewBox="0 0 300 260" aria-hidden="true"><circle cx="154" cy="125" r="110" fill="#433c5d"/><ellipse cx="149" cy="237" rx="82" ry="7" fill="#191628"/>
 <g transform="rotate(8 150 130)"><path fill="#fff8e7" d="M60 211Q78 175 77 104C77 6 222 4 222 107Q223 175 250 199Q233 225 202 201Q175 232 149 207Q116 236 95 206Q75 221 60 211"/><g fill="#28243c"><ellipse cx="122" cy="94" rx="6" ry="12"/><ellipse cx="165" cy="94" rx="6" ry="12"/><path d="M136 112h15v3h-15z"/></g><path fill="#b39ae7" d="M137 129h20l-6 11 10 39-14 14-13-14 9-39z"/></g>
-<path d="M80 150H50q-20 25 29 25" fill="none" stroke="#dfa955" stroke-width="9"/><path fill="#ffc773" d="M65 140h58l-5 48H70z"/><text x="73" y="170" font-size="14">OT ☾</text><path stroke="#eee" fill="none" stroke-width="3" d="M86 130q-14-12 0-23M27 52h22m-11-11v22m212 31h25m-12-12v25"/></svg>
-<h1>人都下班了，<br><em>誰還在印東西？</em></h1><button id="write">＋　匿名投稿</button></header>
-<section><h2>最新怪談</h2><button id="random">隨機讀一篇 ↗</button></section><main></main><footer><small>午夜茶水間　·　非官方社群</small></footer>
-<dialog aria-label="午夜茶水間"><div class="dialogBar"><strong>☾　午夜茶水間</strong><button id="close" autofocus aria-label="關閉">×</button></div><div id="panel"></div><div id="msg" role="alert"></div></dialog>
+<path d="M80 150H50q-20 25 29 25" fill="none" stroke="#dfa955" stroke-width="9"/><path fill="#ffc773" d="M65 140h58l-5 48H70z"/><text x="73" y="170" font-size="14">OT ☾</text><path stroke="#eee" fill="none" stroke-width="3" d="M86 130q-14-12 0-23M27 52h22m-11-11v22m212 31h25m-12-12v25"/><g id="hat" transform="rotate(8 150 130)"><path d="M77 70 Q125 -8 222 44 L247 73 Q219 60 209 71Z" fill="#d64542"/><rect x="75" y="60" width="141" height="21" rx="11" fill="#fff"/><circle cx="246" cy="73" r="12" fill="#fff"/></g></svg><span id="ornament" aria-hidden="true"></span>
+<h1>比鬼更可怕的，<br><em>是明天還要上班。</em></h1><p id="saying"></p><button id="write">＋　匿名投稿</button></header>
+<div id="lateLine" hidden></div><div class="hub"><div class="hubTop"><strong>今天上班，哪個最像你？</strong><button id="rank">🏆 最瞎榜</button><button id="guide">📖 生物圖鑑</button></div><div id="mood"></div></div>
+<section><h2>最新怪談</h2><button id="random">隨機讀一篇 ↗</button></section><main></main><footer><small>按 Alt + B 或連點兩下站名切換工作簿<br>午夜茶水間　·　非官方社群</small></footer>
+<dialog aria-label="午夜茶水間"><div class="dialogBar"><strong class="brand">☾ 午夜茶水間</strong><button class="boss">老闆來了</button><button id="close" autofocus aria-label="關閉">×</button></div><div id="panel"></div><div id="msg" role="alert"></div></dialog>
+<dialog id="office" aria-label="工作簿"><div class="top"><strong class="brand">營運週報　/　工作簿</strong><button id="return" title="回到上一個畫面">關閉工作簿 ×</button></div><div id="worktabs"></div><div id="sheet"></div></dialog>
 <script type="module">
 const $=s=>document.querySelector(s), d=$('dialog'),panel=$('#panel')
-let me,rows=[],ratingReady=false
+let me,rows=[]
 $('#auth').onclick=()=>login()
 import cfg from './config.js'
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js'
@@ -143,7 +213,7 @@ async function api(path,x={}){
  if(!x.body.trim()||(!x.parent&&!x.title.trim()))throw Error('請填寫完整內容')
  const ref=doc(items(x.parent)),batch=writeBatch(db)
  const body=encodePost(x)
- batch.set(ref,{title:x.title?.trim()||'',body,badge:x.badge===true,created:serverTimestamp()})
+ batch.set(ref,{...x.extra,title:x.title?.trim()||'',body,badge:x.badge===true,created:serverTimestamp()})
  batch.set(doc(db,'authors',ref.id),{uid:u.uid})
  batch.set(doc(db,'cooldown',u.uid),{at:serverTimestamp()})
  try{await batch.commit()}catch(e){if(e.code==='permission-denied')throw Error('請間隔 15 秒再發文，或重新確認帳號權限。');throw e}
@@ -227,13 +297,14 @@ function card(p,short=false){
  info('span','#'+p.id,'postID')
  el.children[1].textContent=p.title
  el.lastChild.textContent=short&&displayBody.length>90?displayBody.slice(0,90)+'…':displayBody
- if(!p.parent&&(ratingReady||p.viewers!==undefined)){
+ if(!p.parent){
   if(!short)rating(el,p)
   else{
    const meter=document.createElement('div')
    meter.className='meter';meter.dataset.story=p.id;meter.textContent=summary(p);el.append(meter)
   }
  }
+ interact(el,p,short)
  if(!short&&me?.admin){
   const remove=document.createElement('button')
   remove.textContent=p.parent?'管理員 · 刪除留言':'管理員 · 刪除故事'
@@ -310,9 +381,10 @@ function editor(p){
  f.alias.oninput=updateAlias
  if(f.badge)f.badge.onchange=updateAlias
  updateAlias()
+ const getExtra=p?()=>({}):extras(f)
  const company=p?null:companyPicker(f)
  panel.append(f)
- f.onsubmit=run(async()=>{const btn=f.querySelector('button[type=submit]');btn.disabled=true;try{await api('post',{parent:p?.id||0,alias:f.alias.value,company:company?.(),title:f.subject?.value,body:f.story.value,badge:!!f.badge?.checked});if(p)await read(p);else{d.close();await load()}}finally{btn.disabled=false}})
+ f.onsubmit=run(async()=>{const btn=f.querySelector('button[type=submit]');btn.disabled=true;try{await api('post',{extra:getExtra(),parent:p?.id||0,alias:f.alias.value,company:company?.(),title:f.subject?.value,body:f.story.value,badge:!!f.badge?.checked});if(p)await read(p);else{d.close();await load()}}finally{btn.disabled=false}})
 }
 async function read(p){
  const a=await api('list',{parent:p.id});me=a.me
@@ -325,18 +397,230 @@ $('#write').onclick=write
 $('#random').onclick=run(()=>rows.length?read(rows[Math.floor(Math.random()*rows.length)]):write())
 async function load(){
  const a=await api('list');me=a.me;rows=a.rows
- ratingReady=false
- if(me){
-  try{
-   await getDoc(doc(db,'stories',rows[0]?.id||'ratingProbe','readers',auth.currentUser.uid))
-   ratingReady=true
-  }catch{}
- }
+ refreshMood()
  $('#auth').textContent=me?(me.admin?'管理員 · ':'')+(me.ibm?'IBM ✓ · ':'')+'登出':'登入 / 註冊'
  $('#auth').onclick=run(async()=>{if(!me)return login();await api('logout');await load()})
  $('main').replaceChildren(...rows.map(x=>card(x,true)))
  more($('main'),0,a);if(!rows.length)$('main').textContent='目前只有冰箱在嗡嗡叫。來分享第一篇怪談吧！'
 }
+const reactions=['🦐 瞎到爆','🙋 我也遇過','🤡 小丑竟是我','🫠 心累了','💊 主管該吃藥了','📄 履歷已更新','🍿 敲碗後續']
+const moods=['🤡 職場荒謬','📄 想離職','🫠 精神耗損','☕ 咖啡依賴','❤️ 還愛公司']
+const beasts=['🧙 魔法師 PM','🦑 甩鍋章魚','👻 幽靈主管','🦜 傳聲筒主管','🧛 吸血鬼客戶','🐒 薛丁格的同事','🧯 救火隊長','🌙 凌晨還在加班']
+const gifts=['把一個人切成兩個 0.5，再要求兩份全職產出。','八隻手都在指別人，沒有一隻手接球。','出事時隱形，拍大合照時站第一排。','轉寄一封「請協助」，成功完成今日管理工作。','每次只加一個小需求，每天都來一次。','訊息顯示已讀，工作進度依然未知。','滅完火才發現，明年的預算沒有滅火器。','只在台灣時間 00:00 至 03:00 開放標記。']
+const keys='abcdefg'
+const node=(tag,txt='',cls='')=>{const n=document.createElement(tag);n.textContent=txt;n.className=cls;return n}
+function action(label,fn,cls=''){const b=node('button',label,cls);b.type='button';b.onclick=fn;return b}
+const tw=(ms=Date.now())=>new Date(ms+28800000)
+const day=()=>tw().toISOString().slice(0,10)
+const night=()=>tw().getUTCHours()<3
+const tally=(id,kind)=>doc(db,'tallies',id,'groups',kind)
+function change(counts,old,pick){
+ const next={...counts}
+ if(old===pick)return next
+ if(old)next[old]--
+ next[pick]=(next[pick]||0)+1
+ return next
+}
+async function ballot(root,id,kind,labels,again){
+ const ref=tally(id,kind),user=auth.currentUser
+ const mine=user?.emailVerified?doc(ref,'ballots',user.uid):null
+ const area=node('div','','choices '+kind),hint=node('aside','讀取中…')
+ hint.setAttribute('role','status');root.replaceChildren(area,hint)
+ let pick,counts={}
+ function render(){
+  const total=Object.values(counts).reduce((a,b)=>a+b,0), reveal=kind!=='poll'||!!pick
+  const pct=n=>total?Math.round(100*n/total):0
+  area.replaceChildren()
+  labels.forEach((label,i)=>{
+   const key=keys[i],num=counts[key]||0
+   const b=action(label,async()=>{
+    if(!mine)return login(again)
+    if(kind==='mood'&&day()!==id)return refreshMood()
+    if(pick===key)return
+    area.querySelectorAll('button').forEach(x=>x.disabled=true)
+    hint.textContent='投票中…'
+    try{
+     counts=await runTransaction(db,async tx=>{
+      const old=(await tx.get(mine)).data()?.pick
+      const now=(await tx.get(ref)).data()||{}
+      const next=change(now,old,key)
+      if(old!==key){tx.set(ref,next);tx.set(mine,{pick:key})}
+      return next
+     })
+     pick=key;render();area.children[i].focus({preventScroll:true})
+    }catch{render();hint.textContent='投票未儲存，請重新登入或稍後再試。'}
+   })
+   b.setAttribute('aria-pressed',String(key===pick))
+   if(reveal){
+    b.append(node('strong',kind==='react'?String(num):total?pct(num)+'%':'—'))
+    b.style.setProperty('--pct',pct(num)+'%')
+   }
+   area.append(b)
+  })
+  const msg=kind==='mood'?'今日離職指數 '+(total?pct(counts.b||0)+'%':'等你開票')+' · '+total+' 人選出今天最像自己的心情':reveal?total+' 票':'投票後揭曉結果'
+  hint.textContent=msg+' · '+(mine?'單選，可改票':'登入後參加')
+ }
+ try{
+  const [a,b]=await Promise.all([getDoc(ref),mine?getDoc(mine):null])
+  counts=a.data()||{};pick=b?.data()?.pick;render()
+ }catch{hint.textContent='暫時無法讀取票數。';area.append(action('重試',()=>ballot(root,id,kind,labels,again)))}
+}
+function refreshMood(){ballot($('#mood'),day(),'mood',moods,refreshMood)}
+function extras(f){
+ const options=node('details','','extras')
+ const title=node('summary','角色標籤與情境投票（選填）')
+ const tags=node('div','','chips')
+ options.append(title,node('strong','這次遇到誰？可複選'),tags)
+ beasts.forEach((name,i)=>{
+  
+  const b=action(name,()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true')))
+  b.dataset.tag=i;b.hidden=i===7&&!night();b.title=gifts[i];b.setAttribute('aria-pressed','false');tags.append(b)
+ })
+ const poll=node('input');poll.type='checkbox'
+ const label=node('label',' 如果是你，你會怎麼做？新增投票');label.prepend(poll)
+ const answers=node('div');answers.hidden=true
+ poll.onchange=()=>answers.hidden=!poll.checked
+ answers.append(node('aside','填入 2～5 個選項，讀者投票後才會看到比例。'))
+ for(let i=1;i<=5;i++){
+  const input=node('input');input.maxLength=60;input.placeholder='選項 '+i;input.setAttribute('aria-label',input.placeholder);answers.append(input)
+ }
+ options.append(label,answers);f.querySelector('textarea').after(options)
+ return ()=>{
+  const tagsChosen=[...tags.querySelectorAll('[aria-pressed=true]')].map(b=>Number(b.dataset.tag)).filter(i=>i!==7||night())
+  const data=tagsChosen.length?{tags:tagsChosen}:{}
+  if(poll.checked){
+   const values=[...answers.querySelectorAll('input')].map(n=>n.value.trim()).filter(Boolean)
+   if(values.length<2||new Set(values).size!==values.length){options.open=true;throw Error('請填寫至少兩個選項，且選項不能重複。')}
+   data.poll=values
+  }
+  return data
+ }
+}
+function interact(el,p,short){
+ if(p.parent)return
+ const tags=(p.tags||[]).filter(Number.isInteger).map(i=>beasts[i]).filter(Boolean)
+ if(short&&p.poll)tags.push('🗳 情境投票')
+ if(tags.length)el.append(node('div',tags.join('　'),'tags'))
+ if(short)return
+ for(const kind of p.poll?['react','poll']:['react']){
+  const box=node('div')
+  el.append(node('h4',kind==='react'?'看完只想說…':'如果是你，你會怎麼做？'),box)
+  ballot(box,p.id,kind,kind==='react'?reactions:p.poll,()=>read(p))
+ }
+}
+function guide(){
+ openBox('<h2>職場生物圖鑑</h2><aside>投稿時展開「角色標籤與情境投票」，就能標記故事主角。</aside>')
+ beasts.forEach((name,i)=>{const item=node('div','','entry');item.append(node('strong',name),node('div',gifts[i]));panel.append(item)})
+}
+function periods(now){
+ const midnight=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate())-28800000
+ return [Date.UTC(now.getUTCFullYear(),0,1)-28800000,midnight-((now.getUTCDay()+6)%7)*86400000]
+}
+async function ranks(){
+ openBox('<h2>荒謬大賞</h2><aside>台灣時間，每週一、每年元旦起發表的故事分別入榜。依目前票數更新，同分先比評分人數，再比發文時間。</aside>')
+ const wrap=node('div','頒獎典禮準備中…');panel.append(wrap)
+ try{
+  const [year,week]=periods(tw()),all=[]
+  let cursor
+  do{
+   const a=await page(null,cursor)
+   if(!wrap.isConnected||!d.open)return
+   all.push(...a.rows.filter(p=>p.created>=Math.min(year,week)))
+   cursor=a.last
+   if(a.rows.length<20||a.rows.at(-1).created<Math.min(year,week))break
+  }while(cursor)
+  const weekly=all.filter(p=>p.created>=week)
+  for(let i=0;i<weekly.length;i+=10){
+   if(!wrap.isConnected||!d.open)return
+   await Promise.all(weekly.slice(i,i+10).map(async p=>{p.rx=(await getDoc(tally(p.id,'react'))).data()||{}}))
+  }
+  wrap.replaceChildren()
+  const avg=p=>p.votes?p.total/p.votes:0
+  function prize(label,list,metric,unit){
+   const winners=list.filter(p=>metric(p)>0).sort((a,b)=>metric(b)-metric(a)||(b.votes||0)-(a.votes||0)||b.created-a.created).slice(0,3)
+   const part=node('div','','entry');part.append(node('strong',label))
+   if(!winners.length)part.append(node('aside','獎座還空著，等第一票。'))
+   winners.forEach((p,i)=>part.append(action((i+1)+'　'+p.title+'　'+(unit?metric(p)+' 票':metric(p).toFixed(1)+' 分 · '+p.votes+' 票'),run(()=>read(p)),'winner')))
+   wrap.append(part)
+  }
+  prize('🥇 本週瞎王 · 平均瞎度',weekly,avg)
+  for(const [label,key] of [['🌡 最令人血壓升高 · 瞎到爆','a'],['🙋 最有共鳴 · 我也遇過','b'],['🍿 最想追的連載 · 敲碗後續','g'],['🛟 最需要救援 · 心累了','d']])prize(label,weekly,p=>p.rx[key]||0,true)
+  prize('🏆 年度荒謬大賞 · 平均瞎度',all.filter(p=>p.created>=year),avg)
+ }catch{wrap.replaceChildren(action('讀取失敗，重新頒獎',ranks))}
+}
+function festival(now){
+ const md=(now.getUTCMonth()+1)*100+now.getUTCDate()
+ if(md>=1201&&md<=1226)return ['xmas','聖誕夜班','🎄','聖誕老人只上班一天，你呢？','#13483e','#ffdb94']
+ if(md>=1227||md<=105)return ['new','跨年倒數','🎆','跨完年，需求又多了一年。','#24345c','#ffdb8b']
+ let lunar=''
+ try{lunar=new Intl.DateTimeFormat('en-u-ca-chinese',{timeZone:'UTC',month:'numeric',day:'numeric'}).formatToParts(now).filter(x=>['month','day'].includes(x.type)).map(x=>Number(x.value)).join('/')}catch{}
+ if(/^12\/(28|29|30)$/.test(lunar)||/^1\/([1-9]|1[0-5])$/.test(lunar))return ['spring','新春特輯','🧧','恭喜發財，需求別來。','#851e32','#ffdb92']
+ if(lunar==='5/5')return ['dragon','端午特輯','🐉','粽子綁好，需求別再加了。','#15544b','#ebdf94']
+ if(lunar==='8/15')return ['moon','中秋特輯','🥮','月圓了，專案還沒結。','#20385f','#ffe090']
+ if(md===214)return ['heart','情人節','💌','已讀不回的，是簽核單。','#73344c','#ffd0dd']
+ if(md===401)return ['fool','愚人節','🤡','今天準時下班。真的。','#45328b','#ffd56e']
+ if(md===501)return ['labor','勞動節','☕','今天不談工作，除非是八卦。','#244951','#ffc07f']
+ if(md>=1024&&md<=1031)return ['boo','萬聖夜班','🎃','不給糖，就排會議。','#37234e','#ffb765']
+ return ['normal','MIDNIGHT PANTRY','☾','這裡沒有靈異事件，只有管理奇蹟。','#28243c','#d1baff']
+}
+const jokes=['主管說這件事很簡單，所以決定交給我。','公司說我們是一家人，難怪家事都是我在做。','專案唯一準時交付的，是每天的會議邀請。','今晚的加班費，先用一句辛苦了入帳。']
+const joke=jokes[Math.floor(Math.random()*jokes.length)]
+let lastDay=''
+function clock(){
+ const now=tw(),[theme,label,icon,line,bg,fg]=festival(now)
+ const body=document.body
+ for(const chip of document.querySelectorAll('[data-tag="7"]'))chip.hidden=!night()
+ body.dataset.theme=theme;body.classList.toggle('late',night())
+ body.style.setProperty('--pine',bg);body.style.setProperty('--gold',fg)
+ $('#season').textContent=icon+' '+label+'　/　'+now.toISOString().slice(11,16)
+ $('#saying').textContent=line
+ $('#lateLine').textContent=night()?'🌙 凌晨還在加班？ '+joke:''
+ $('#lateLine').hidden=!night()
+ $('#ornament').textContent=theme==='normal'||theme==='xmas'?'':icon
+ if(lastDay&&lastDay!==day())refreshMood()
+ lastDay=day()
+}
+function disguise(){
+ const mask=$('#office')
+ if(mask.open){mask.close();return}
+ mask.showModal();document.title='營運週報 · 工作簿'
+}
+function setupOffice(){
+ const mask=$('#office'), sheet=$('#sheet'),tabs=$('#worktabs')
+ const modes=['費用明細','專案進度','服務監控','程式碼']
+ function view(i){
+  sheet.replaceChildren()
+  tabs.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+  if(i===3){sheet.append(node('pre','// Weekly report\nfunction summarize(rows) {\n  const active = rows.filter(row => row.active)\n  return active.reduce((sum, row) =>\n    sum + row.amount, 0)\n}\n\nconst total = summarize(ledger)\nconsole.table({ total })'));return}
+  const table=node('table')
+  const head=node('tr')
+  const cols=[['項目','預算','實支','差額'],['工作項目','W1','W2','W3','W4'],['服務','可用率','延遲','狀態']][i]
+  for(const c of cols)head.append(node('th',c))
+  table.append(head)
+  const data=[['差旅','設備','文具','通訊','維護','培訓','運輸','耗材'],['需求訪談','規格確認','開發','整合測試','驗收','部署'],['gateway','identity','orders','inventory','payments','audit']][i]
+  data.forEach((label,j)=>{
+   const row=node('tr'),budget=(j+3)*1350,diff=(j+1)*112
+   const vals=[[label,budget,budget-diff,diff],[label,...[0,1,2,3].map(n=>n===Math.floor(j*.6)?'●':'')],[label,'99.9%',22+j*7+' ms','正常']][i]
+   for(const v of vals)row.append(node('td',v,v==='●'?'bar':''))
+   table.append(row)
+  })
+  sheet.append(table)
+ }
+ modes.forEach((t,i)=>tabs.append(action(t,()=>view(i))))
+ view(0)
+ mask.onclose=()=>document.title='午夜茶水間'
+ $('#return').onclick=disguise
+ for(const item of document.querySelectorAll('.boss'))item.onclick=disguise
+ document.addEventListener('keydown',e=>{if(e.altKey&&e.code==='KeyB'&&!e.repeat){e.preventDefault();disguise()}})
+ for(const item of document.querySelectorAll('.brand')){
+  let last=0
+  item.onclick=()=>{const now=Date.now();if(now-last<420){last=0;disguise()}else last=now}
+ }
+}
+$('#rank').onclick=ranks;$('#guide').onclick=guide
+clock();setInterval(clock,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)clock()})
+setupOffice()
+
 if(cfg.projectId==='REPLACE_ME') $('main').textContent='尚未連接 Firebase，請先完成部署設定。'
 else run(load)()
 </script></html>
